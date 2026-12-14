@@ -140,6 +140,9 @@ export default {
   'playground.rerank.rank': 'ランク',
   'playground.rerank.score': 'スコア',
   'playground.rerank.query.holder': 'クエリを入力してください',
+  'playground.rerank.topN.placeholder': 'すべてのドキュメントを返す',
+  'playground.rerank.topN.tips':
+    'すべてのドキュメントを返すには、Top N を空欄のままにしてください。',
   'playground.image.prompt': 'テキストプロンプト',
   'playground.audio.textinput': 'テキスト入力',
   'playground.audio.texttospeech': 'テキストから音声へ',

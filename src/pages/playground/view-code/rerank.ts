@@ -1,4 +1,5 @@
 import { MODEL_PROXY } from '../apis';
+import { buildRerankRequestBody } from '../rerank/request';
 import { formatCurlArgs } from './utils';
 
 export const generateRerankCurlCode = ({
@@ -8,6 +9,7 @@ export const generateRerankCurlCode = ({
   parameters
 }: Record<string, any>) => {
   const host = window.location.origin;
+  const requestBody = buildRerankRequestBody(parameters);
   const apiUrl = modelProxy
     ? `${MODEL_PROXY}/${routeID}/\${YOUR_API_PATH}`
     : api;
@@ -17,7 +19,7 @@ export const generateRerankCurlCode = ({
 curl ${host}${apiUrl} \\
 -H "Content-Type: application/json" \\
 -H "Authorization: Bearer $\{YOUR_GPUSTACK_API_KEY}" \\
-${formatCurlArgs(parameters, false)}`.trim();
+${formatCurlArgs(requestBody, false)}`.trim();
 
   return curlCode;
 };
@@ -27,9 +29,13 @@ export const generateRerankCode = ({
   parameters
 }: Record<string, any>) => {
   const host = window.location.origin;
+  const requestBody = buildRerankRequestBody(parameters);
 
   // ========================= Curl =========================
-  const curlCode = generateRerankCurlCode({ api, parameters });
+  const curlCode = generateRerankCurlCode({
+    api,
+    parameters: requestBody
+  });
 
   // ========================= Python =========================
   const pythonCode = `
@@ -39,7 +45,7 @@ headers = {
   "Content-type": "application/json",
   "Authorization": "Bearer $\{YOUR_GPUSTACK_API_KEY}"
 }
-data = ${JSON.stringify(parameters, null, 2)}\n
+data = ${JSON.stringify(requestBody, null, 2)}\n
 response = requests.post(url, headers=headers, json=data)
 print(response.json())`.trim();
 
@@ -52,7 +58,7 @@ const headers = {
   "Content-type": "application/json",
   "Authorization": "Bearer $\{YOUR_GPUSTACK_API_KEY}"
 };
-const data = ${JSON.stringify(parameters, null, 2)};
+const data = ${JSON.stringify(requestBody, null, 2)};
 
 axios.post(url, data, { headers }).then((response) => {
   console.log(response.data);

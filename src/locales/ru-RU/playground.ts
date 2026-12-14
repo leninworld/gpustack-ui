@@ -138,6 +138,9 @@ export default {
   'playground.rerank.rank': 'Ранк',
   'playground.rerank.score': 'Оценка',
   'playground.rerank.query.holder': 'Введите запрос',
+  'playground.rerank.topN.placeholder': 'Вернуть все документы',
+  'playground.rerank.topN.tips':
+    'Оставьте поле Top N пустым, чтобы вернуть все документы.',
   'playground.image.prompt': 'Текстовый промпт',
   'playground.audio.textinput': 'Текст',
   'playground.audio.texttospeech': 'Текст в речь',

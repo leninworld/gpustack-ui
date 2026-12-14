@@ -76,6 +76,11 @@ type SchemaType =
   | 'Switch'
   | 'AutoComplete';
 
+export interface LocalizedText {
+  text: string;
+  isLocalized?: boolean;
+}
+
 export interface ParamsSchema {
   type: SchemaType;
   name: string;
@@ -103,7 +108,7 @@ export interface ParamsSchema {
     message?: string;
     formatter?: (value: any) => any;
   }[];
-  placeholder?: React.ReactNode;
+  placeholder?: React.ReactNode | LocalizedText;
   attrs?: Record<string, any>;
   formItemAttrs?: Record<string, any>;
   description?: {

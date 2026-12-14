@@ -38,6 +38,8 @@ import { generateRerankCode } from '../view-code/rerank';
 import DataForm from './forms';
 import useRerankerResponse from './hooks/use-reranker-response';
 import { fieldConfig } from './params-config';
+import { buildRerankRequestBody } from './request';
+import { getRelevanceScoreRange } from './result';
 
 const { Text } = Typography;
 
@@ -275,12 +277,12 @@ const GroundReranker: React.FC<MessageProps> = forwardRef((props, ref) => {
       setTextList(filledList);
 
       const res: any = await rerankerQuery(
-        {
+        buildRerankRequestBody({
           model: parameters.model,
           top_n: parameters.top_n,
           query: query,
           documents: formatDocuments(filledList)
-        },
+        }),
         {
           token: requestToken.current.token
         }
@@ -292,13 +294,6 @@ const GroundReranker: React.FC<MessageProps> = forwardRef((props, ref) => {
       setMessageId();
       setTokenResult(result.usage);
 
-      const sortList = _.sortBy(
-        result.results || [],
-        (item: any) => item.relevance_score
-      );
-      const maxValue = sortList[sortList.length - 1].relevance_score;
-      const minValue = sortList[0].relevance_score;
-
       // reset state
       let newTextList = filledList.map((item) => {
         item.percent = undefined;
@@ -306,6 +301,12 @@ const GroundReranker: React.FC<MessageProps> = forwardRef((props, ref) => {
         item.rank = undefined;
         return item;
       });
+
+      const scoreRange = getRelevanceScoreRange(result.results);
+      if (!scoreRange) {
+        setTextList(newTextList);
+        return;
+      }
 
       result.results?.forEach((item: any, sIndex: number) => {
         newTextList[item.index] = {
@@ -315,8 +316,8 @@ const GroundReranker: React.FC<MessageProps> = forwardRef((props, ref) => {
           score: item.relevance_score,
           showExtra: true,
           percent: normalizValue({
-            min: minValue,
-            max: maxValue,
+            min: scoreRange.min,
+            max: scoreRange.max,
             value: item.relevance_score
           })
         };

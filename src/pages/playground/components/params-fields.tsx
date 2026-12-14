@@ -4,7 +4,7 @@ import { Form } from 'antd';
 import _ from 'lodash';
 import React from 'react';
 import { useFormContext } from '../config/form-context';
-import { ParamsSchema } from '../config/types';
+import { LocalizedText, ParamsSchema } from '../config/types';
 
 interface ParamsFieldsProps {
   paramsConfig?: ParamsSchema[];
@@ -25,6 +25,22 @@ const ParamsFields: React.FC<ParamsFieldsProps> = ({ paramsConfig = [] }) => {
     }
 
     return desc;
+  };
+
+  const renderPlaceholder = (
+    placeholder: React.ReactNode | LocalizedText | undefined
+  ): React.ReactNode => {
+    if (
+      placeholder &&
+      typeof placeholder === 'object' &&
+      'text' in placeholder
+    ) {
+      return placeholder.isLocalized
+        ? intl.formatMessage({ id: placeholder.text })
+        : placeholder.text;
+    }
+
+    return placeholder;
   };
 
   return paramsConfig?.map((item: ParamsSchema) => {
@@ -56,8 +72,10 @@ const ParamsFields: React.FC<ParamsFieldsProps> = ({ paramsConfig = [] }) => {
               'dependencies',
               'disabledConfig',
               'description',
+              'placeholder',
               'initAttrs'
             ])}
+            placeholder={renderPlaceholder(item.placeholder)}
             {...item.initAttrs?.(meta)}
           />
         </Form.Item>
@@ -96,8 +114,10 @@ const ParamsFields: React.FC<ParamsFieldsProps> = ({ paramsConfig = [] }) => {
                 'dependencies',
                 'disabledConfig',
                 'description',
+                'placeholder',
                 'initAttrs'
               ])}
+              placeholder={renderPlaceholder(item.placeholder)}
               {...item.initAttrs?.(meta)}
             />
           </Form.Item>

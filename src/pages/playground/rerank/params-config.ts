@@ -9,12 +9,26 @@ export const fieldConfig: ParamsSchema[] = [
       isLocalized: false
     },
     attrs: {
-      min: 0
+      alwaysFocus: true,
+      min: 1,
+      precision: 0
+    },
+    placeholder: {
+      text: 'playground.rerank.topN.placeholder',
+      isLocalized: true
+    },
+    description: {
+      text: 'playground.rerank.topN.tips',
+      isLocalized: true
+    },
+    formItemAttrs: {
+      normalize(value: number | null) {
+        return value ?? undefined;
+      }
     },
     rules: [
       {
-        required: true,
-        message: 'Top N is required'
+        required: false
       }
     ]
   }
